@@ -1,4 +1,4 @@
-//! Tests of the OpenPGP check with test keys made here; no real private key is used or stored.
+//! Tests of the `OpenPGP` check with test keys made here; no real private key is used or stored.
 use std::fmt::Write;
 
 use fs_lib_signature::{KeyError, PgpVerifier};
