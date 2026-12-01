@@ -2,7 +2,7 @@
 //!
 //! Without a valid signature from a trusted key the policy is not satisfied.
 
-/// Fingerprint of the built-in OpenPGP key (ADR 0051).
+/// Fingerprint of the built-in `OpenPGP` key (ADR 0051).
 pub const TRUSTED_FINGERPRINT: &str = "16A4A3EE563AEF51FCF0C55DED7B57C4A1904342";
 
 /// Result of checking a download against its signature.
@@ -21,7 +21,7 @@ pub enum SignatureOutcome {
     UnknownKey,
 }
 
-/// Pattern: Strategy – checks bytes against a detached signature; the OpenPGP library sits behind it.
+/// Pattern: Strategy – checks bytes against a detached signature; the `OpenPGP` library sits behind it.
 pub trait SignatureVerifier: Sync {
     /// Verifies `data` against `signature`; `None` means no signature was delivered.
     fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome;

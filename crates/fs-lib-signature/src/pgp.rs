@@ -1,6 +1,6 @@
 //! Pattern: Adapter – rPGP (crate `pgp`, unchanged) behind the trait `SignatureVerifier`.
 //!
-//! Standard: OpenPGP detached signatures (RFC 9580, RFC 4880).
+//! Standard: `OpenPGP` detached signatures (RFC 9580, RFC 4880).
 
 use std::fmt::Write;
 use std::io::Cursor;
