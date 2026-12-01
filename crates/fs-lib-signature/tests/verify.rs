@@ -1,8 +1,8 @@
 //! Tests of the OpenPGP check with test keys made here; no real private key is used or stored.
 use std::fmt::Write;
 
-use fs_packages_core::{SignatureOutcome, SignaturePolicy, SignatureVerifier, TRUSTED_FINGERPRINT};
-use fs_packages_pgp::{KeyError, PgpVerifier};
+use fs_lib_signature::{KeyError, PgpVerifier};
+use fs_lib_signature::{SignatureOutcome, SignaturePolicy, SignatureVerifier, TRUSTED_FINGERPRINT};
 use pgp::composed::{
     ArmorOptions, DetachedSignature, KeyType, SecretKeyParamsBuilder, SignedSecretKey,
 };

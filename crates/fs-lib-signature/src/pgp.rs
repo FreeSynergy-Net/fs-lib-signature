@@ -1,12 +1,14 @@
-//! Pattern: Adapter (rPGP behind `SignatureVerifier`).
+//! Pattern: Adapter – rPGP (crate `pgp`, unchanged) behind the trait `SignatureVerifier`.
+//!
+//! Standard: OpenPGP detached signatures (RFC 9580, RFC 4880).
 
 use std::fmt::Write;
 use std::io::Cursor;
 
-use fs_packages_core::{SignatureOutcome, SignatureVerifier};
-use pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey};
-use pgp::packet::Signature;
-use pgp::types::KeyDetails;
+use crate::signature::{SignatureOutcome, SignatureVerifier};
+use ::pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey};
+use ::pgp::packet::Signature;
+use ::pgp::types::KeyDetails;
 
 /// Why a key could not be trusted.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,7 +22,7 @@ pub enum KeyError {
 /// Checks detached signatures against a fixed set of trusted public keys.
 #[derive(Debug)]
 pub struct PgpVerifier {
-    keys: Vec<pgp::composed::SignedPublicKey>,
+    keys: Vec<::pgp::composed::SignedPublicKey>,
 }
 
 const BUILTIN_KEY: &str = include_str!("../keys/release-signing-key.asc");

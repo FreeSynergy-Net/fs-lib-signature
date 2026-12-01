@@ -1,6 +1,6 @@
 //! Probe against a real release (sprint step 5). Runs only when `FS_PROBE_FILE` and `FS_PROBE_SIG` are set.
-use fs_packages_core::{SignatureOutcome, SignatureVerifier, TRUSTED_FINGERPRINT};
-use fs_packages_pgp::PgpVerifier;
+use fs_lib_signature::PgpVerifier;
+use fs_lib_signature::{SignatureOutcome, SignatureVerifier, TRUSTED_FINGERPRINT};
 
 #[test]
 fn real_release_file_verifies_with_the_built_in_key() {
