@@ -1,0 +1,18 @@
+# Release of the library fs-lib-signature on a version tag (fs-release caller, pinned; library mode: no packages, Pre-release with the CHANGELOG section).
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  packages: write
+jobs:
+  release:
+    uses: FreeSynergy-Net/fs-release/.github/workflows/release.yml@ec349bdb6d762fa203d410b1b1d22dbc5a0aabc1
+    with:
+      kind: library
+      name: fs-lib-signature
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
