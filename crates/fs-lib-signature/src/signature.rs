@@ -19,7 +19,7 @@ pub enum Refusal {
     KeyExpired,
     /// The signature carries its own expiry and it has passed.
     SignatureExpired,
-    /// A weak algorithm: MD5, SHA-1, RIPEMD-160, RSA below 2048 bits, DSA or ElGamal.
+    /// A weak algorithm: MD5, SHA-1, RIPEMD-160, RSA below 2048 bits, DSA or `ElGamal`.
     WeakAlgorithm,
     /// Not a document signature in binary mode (text mode, certification, any other type).
     /// A signature of a type rPGP cannot verify is refused without cryptographic check.

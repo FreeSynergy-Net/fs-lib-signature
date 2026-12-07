@@ -4,6 +4,7 @@
 //! the built-in release key is `PgpVerifier::builtin`. No dependency on other FreeSynergy crates.
 #![deny(missing_docs)]
 
+mod components;
 pub mod pgp;
 mod rules;
 pub mod signature;

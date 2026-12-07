@@ -5,7 +5,8 @@
 
 use ::pgp::packet::Signature;
 
-use super::{Candidate, KeyRule, component_created, created_secs, newest_self_signature};
+use super::candidate::{component_created, created_secs};
+use super::{Candidate, KeyRule, newest_self_signature};
 use crate::signature::Refusal;
 use ::pgp::types::KeyDetails;
 

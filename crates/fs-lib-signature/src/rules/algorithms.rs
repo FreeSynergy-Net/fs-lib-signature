@@ -1,7 +1,7 @@
 //! Pattern: Specification – no weak algorithm anywhere in the chain of trust (rule 5).
 //!
 //! Refused: data, binding and back signatures hashed with MD5, SHA-1 or RIPEMD-160 (and unknown hashes);
-//! RSA keys below 2048 bits, DSA and ElGamal keys – for the signing key and for the primary key above it.
+//! RSA keys below 2048 bits, DSA and `ElGamal` keys – for the signing key and for the primary key above it.
 
 use ::pgp::composed::SignedPublicKey;
 use ::pgp::crypto::hash::HashAlgorithm;

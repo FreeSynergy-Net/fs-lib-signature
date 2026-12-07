@@ -17,7 +17,11 @@ impl KeyRule for SignatureTimeSane {
         if t > c.now.saturating_add(FUTURE_SLACK_SECS) {
             return Err(Refusal::BadTime);
         }
-        match c.sig.signature_expiration_time().map(|d| d.as_secs()) {
+        match c
+            .sig
+            .signature_expiration_time()
+            .map(::pgp::types::Duration::as_secs)
+        {
             Some(secs) if secs > 0 && t.saturating_add(u64::from(secs)) <= c.now => {
                 Err(Refusal::SignatureExpired)
             }

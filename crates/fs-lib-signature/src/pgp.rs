@@ -8,10 +8,10 @@ use std::io::Cursor;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::signature::{SignatureOutcome, SignatureVerifier};
-use ::pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey, SignedPublicSubKey};
-use ::pgp::packet::Signature;
+use ::pgp::composed::{Deserializable, DetachedSignature, SignedPublicKey};
 use ::pgp::types::KeyDetails;
 
+use crate::components::{components, named_issuer, names_a_key_of, verifies};
 use crate::rules::{Candidate, RuleSet};
 
 /// Why a key could not be trusted.
@@ -88,49 +88,6 @@ fn hex_fingerprint(key: &SignedPublicKey) -> String {
             let _ = write!(s, "{b:02X}");
             s
         })
-}
-
-/// The key components that can verify a signature: `None` is the primary key, `Some` one subkey.
-fn components(key: &SignedPublicKey) -> impl Iterator<Item = Option<&SignedPublicSubKey>> {
-    std::iter::once(None).chain(key.public_subkeys.iter().map(Some))
-}
-
-fn verifies(
-    sig: &Signature,
-    key: &SignedPublicKey,
-    sub: Option<&SignedPublicSubKey>,
-    data: &[u8],
-) -> bool {
-    match sub {
-        None => sig.verify(&key.primary_key, Cursor::new(data)).is_ok(),
-        Some(s) => sig.verify(s, Cursor::new(data)).is_ok(),
-    }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().fold(String::new(), |mut s, b| {
-        let _ = write!(s, "{b:02X}");
-        s
-    })
-}
-
-/// The issuer a signature names: its fingerprint, else its key id.
-fn named_issuer(sig: &Signature) -> Option<String> {
-    sig.issuer_fingerprint()
-        .first()
-        .map(|f| hex(f.as_bytes()))
-        .or_else(|| sig.issuer_key_id().first().map(|k| hex(k.as_ref())))
-}
-
-fn names_a_key_of(sig: &Signature, key: &SignedPublicKey) -> bool {
-    let (fps, ids) = (sig.issuer_fingerprint(), sig.issuer_key_id());
-    components(key).any(|sub| {
-        let (fp, id) = sub.map_or_else(
-            || (key.fingerprint(), key.legacy_key_id()),
-            |s| (s.fingerprint(), s.legacy_key_id()),
-        );
-        fps.contains(&&fp) || ids.contains(&&id)
-    })
 }
 
 fn now_secs(now: SystemTime) -> u64 {
