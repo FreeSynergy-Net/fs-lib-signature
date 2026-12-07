@@ -5,7 +5,10 @@
 #![deny(missing_docs)]
 
 pub mod pgp;
+mod rules;
 pub mod signature;
 
 pub use pgp::{KeyError, PgpVerifier};
-pub use signature::{SignatureOutcome, SignaturePolicy, SignatureVerifier, TRUSTED_FINGERPRINT};
+pub use signature::{
+    Refusal, SignatureOutcome, SignaturePolicy, SignatureVerifier, TRUSTED_FINGERPRINT,
+};

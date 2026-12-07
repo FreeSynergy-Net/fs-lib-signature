@@ -5,25 +5,62 @@
 /// Fingerprint of the built-in `OpenPGP` key (ADR 0051).
 pub const TRUSTED_FINGERPRINT: &str = "16A4A3EE563AEF51FCF0C55DED7B57C4A1904342";
 
+/// Why a signature is refused although the data and the key may be fine.
+///
+/// The reasons are rules of the check (CHANGELOG 0.2.0); new ones may come, so match with a fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Refusal {
+    /// The key that made the signature may not sign data (no "sign" key flag, no key flags, no valid back signature).
+    NotASigningKey,
+    /// The subkey that made the signature is revoked.
+    Revoked,
+    /// The key (or the primary key above a subkey) was expired when the signature was made.
+    KeyExpired,
+    /// The signature carries its own expiry and it has passed.
+    SignatureExpired,
+    /// A weak algorithm: MD5, SHA-1, RIPEMD-160, RSA below 2048 bits, DSA or ElGamal.
+    WeakAlgorithm,
+    /// Not a document signature in binary mode (text mode, certification, any other type).
+    /// A signature of a type rPGP cannot verify is refused without cryptographic check.
+    WrongSignatureType,
+    /// No creation time, a creation time before the key existed, or more than 24 h in the future.
+    BadTime,
+}
+
 /// Result of checking a download against its signature.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SignatureOutcome {
-    /// The signature is good and made by the key with this fingerprint.
+    /// The signature is good, the key may be used, and the key is the one with this fingerprint
+    /// (the primary key's fingerprint, also when a subkey signed).
     Valid {
-        /// Fingerprint of the signing key.
+        /// Fingerprint of the trusted key.
         fingerprint: String,
     },
-    /// The signature does not match the data.
+    /// The signature does not match the data (or is not readable).
     Invalid,
     /// There is no signature.
     Missing,
-    /// The signing key is not known to the launcher.
-    UnknownKey,
+    /// The signature names an issuer (fingerprint, else key id; upper-case hex) that is not in the key set.
+    UnknownKey {
+        /// The issuer the signature names.
+        issuer: String,
+    },
+    /// The signature is good (see [`Refusal::WrongSignatureType`] for the one exception), but the key may not
+    /// be used for it, or the signature breaks a rule.
+    Refused {
+        /// Fingerprint of the trusted key whose component made the signature; `None` when refused before any key.
+        fingerprint: Option<String>,
+        /// Which rule refused it.
+        reason: Refusal,
+    },
 }
 
 /// Pattern: Strategy – checks bytes against a detached signature; the `OpenPGP` library sits behind it.
 pub trait SignatureVerifier: Sync {
     /// Verifies `data` against `signature`; `None` means no signature was delivered.
+    /// Time-dependent rules use the system clock; see `PgpVerifier::verify_at` to give the time.
     fn verify(&self, data: &[u8], signature: Option<&[u8]>) -> SignatureOutcome;
 }
 
@@ -84,7 +121,13 @@ mod tests {
         for o in [
             SignatureOutcome::Invalid,
             SignatureOutcome::Missing,
-            SignatureOutcome::UnknownKey,
+            SignatureOutcome::UnknownKey {
+                issuer: "AAAA".to_owned(),
+            },
+            SignatureOutcome::Refused {
+                fingerprint: Some(TRUSTED_FINGERPRINT.to_owned()),
+                reason: Refusal::Revoked,
+            },
         ] {
             assert!(!p.is_satisfied_by(&o));
         }
